@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz sobre Humanismo</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .quiz {
+            background: white;
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #6a11cb;
+        }
+
+        #numero {
+            text-align: center;
+            color: #777;
+        }
+
+        #pergunta {
+            font-size: 21px;
+            margin-bottom: 20px;
+        }
+
+        .opcao {
+            display: block;
+            background: #f1f1f1;
+            padding: 13px;
+            margin: 10px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .opcao:hover {
+            background: #ddd;
+        }
+
+        .opcao input {
+            margin-right: 10px;
+        }
+
+        /* Resposta correta */
+        .correta {
+            background: #c8f7c5 !important;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        /* Resposta errada */
+        .errada {
+            background: #f8c8c8 !important;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #6a11cb;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4d0d91;
+        }
+
+        button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+        #feedback {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 20px;
+            min-height: 25px;
+        }
+
+        .feedback-certo {
+            color: #28a745;
+        }
+
+        .feedback-errado {
+            color: #dc3545;
+        }
+
+        #resultado {
+            text-align: center;
+            font-size: 23px;
+            font-weight: bold;
+            color: #6a11cb;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="quiz">
+
+        <h1>📚 Quiz sobre Humanismo</h1>
+
+        <div id="quizArea">
+
+            <p id="numero"></p>
+
+            <h2 id="pergunta"></h2>
+
+            <div id="opcoes"></div>
+
+            <!-- Mensagem de certo ou errado -->
+            <div id="feedback"></div>
+
+            <button id="botao" onclick="proximaPergunta()">
+                Responder ✅
+            </button>
+
+        </div>
+
+        <div id="resultado"></div>
+
+    </div>
+
+    <script>
+
+        const perguntas = [
+
+            {
+                pergunta: "Em qual período surgiu o Humanismo?",
+                opcoes: [
+                    "Antiguidade",
+                    "Idade Média, na transição para o Renascimento",
+                    "Idade Contemporânea",
+                    "Pré-História"
+                ],
+                resposta: 1
+            },
+
+            {
+                pergunta: "Qual é uma característica importante do Humanismo?",
+                opcoes: [
+                    "Valorização do ser humano",
+                    "Rejeição da literatura",
+                    "Valorização exclusiva da guerra",
+                    "Fim da escrita"
+                ],
+                resposta: 0
+            },
+
+            {
+                pergunta: "Quem é considerado um dos principais representantes do Humanismo em Portugal?",
+                opcoes: [
+                    "Luís de Camões",
+                    "Gil Vicente",
+                    "Machado de Assis",
+                    "José de Alencar"
+                ],
+                resposta: 1
+            },
+
+            {
+                pergunta: "O Humanismo marcou a transição entre quais períodos?",
+                opcoes: [
+                    "Barroco e Arcadismo",
+                    "Modernismo e Romantismo",
+                    "Trovadorismo e Classicismo",
+                    "Realismo e Naturalismo"
+                ],
+                resposta: 2
+            },
+
+            {
+                pergunta: "Qual gênero literário foi muito desenvolvido por Gil Vicente?",
+                opcoes: [
+                    "Romance",
+                    "Teatro",
+                    "Poesia épica",
+                    "Crônica esportiva"
+                ],
+                resposta: 1
+            },
+
+            {
+                pergunta: "O Humanismo valorizava principalmente:",
+                opcoes: [
+                    "Apenas a religião",
+                    "O ser humano e a razão",
+                    "Apenas os reis",
+                    "A guerra medieval"
+                ],
+                resposta: 1
+            }
+
+        ];
+
+        let perguntaAtual = 0;
+        let pontos = 0;
+        let respondeu = false;
+
+
+        function mostrarPergunta() {
+
+            const pergunta = perguntas[perguntaAtual];
+
+            document.getElementById("numero").innerText =
+                `Pergunta ${perguntaAtual + 1} de ${perguntas.length}`;
+
+            document.getElementById("pergunta").innerText =
+                pergunta.pergunta;
+
+            const opcoes = document.getElementById("opcoes");
+
+            opcoes.innerHTML = "";
+
+            document.getElementById("feedback").innerHTML = "";
+
+            document.getElementById("feedback").className = "";
+
+            respondeu = false;
+
+            const botao = document.getElementById("botao");
+
+            botao.disabled = false;
+
+            botao.innerText = "Responder ✅";
+
+
+            pergunta.opcoes.forEach((opcao, index) => {
+
+                opcoes.innerHTML += `
+                    <label class="opcao" id="opcao-${index}">
+                        <input 
+                            type="radio" 
+                            name="resposta" 
+                            value="${index}"
+                        >
+                        ${opcao}
+                    </label>
+                `;
+
+            });
+
+        }
+
+
+        function proximaPergunta() {
+
+            const selecionada = document.querySelector(
+                'input[name="resposta"]:checked'
+            );
+
+
+            // Primeira vez clicando no botão:
+            // verifica a resposta
+            if (!respondeu) {
+
+                if (!selecionada) {
+
+                    alert("Escolha uma resposta primeiro! 🙂");
+
+                    return;
+
+                }
+
+
+                const resposta = Number(selecionada.value);
+
+                const respostaCorreta =
+                    perguntas[perguntaAtual].resposta;
+
+
+                // Desabilita todas as opções
+                const radios = document.querySelectorAll(
+                    'input[name="resposta"]'
+                );
+
+                radios.forEach(radio => {
+                    radio.disabled = true;
+                });
+
+
+                // Mostra a resposta correta em verde
+                document.getElementById(
+                    `opcao-${respostaCorreta}`
+                ).classList.add("correta");
+
+
+                // Se acertou
+                if (resposta === respostaCorreta) {
+
+                    pontos++;
+
+                    document.getElementById("feedback").innerHTML =
+                        "🎉 CERTA! Muito bem!";
+
+                    document.getElementById("feedback")
+                        .className = "feedback-certo";
+
+                }
+
+                // Se errou
+                else {
+
+                    document.getElementById(
+                        `opcao-${resposta}`
+                    ).classList.add("errada");
+
+
+                    document.getElementById("feedback").innerHTML =
+                        `❌ ERRADA!<br>
+                        A resposta correta é:
+                        <strong>${perguntas[perguntaAtual].opcoes[respostaCorreta]}</strong>`;
+
+                    document.getElementById("feedback")
+                        .className = "feedback-errado";
+
+                }
+
+
+                respondeu = true;
+
+                document.getElementById("botao").innerText =
+                    "Próxima ➡️";
+
+                return;
+
+            }
+
+
+            // Segunda vez clicando:
+            // vai para a próxima pergunta
+
+            perguntaAtual++;
+
+
+            if (perguntaAtual < perguntas.length) {
+
+                mostrarPergunta();
+
+            }
+
+            else {
+
+                document.getElementById("quizArea").style.display =
+                    "none";
+
+
+                let mensagem = "";
+
+                if (pontos === perguntas.length) {
+
+                    mensagem = "🏆 PERFEITO! Você acertou tudo!";
+
+                }
+
+                else if (pontos >= perguntas.length / 2) {
+
+                    mensagem = "👏 Muito bem! Você foi muito bem!";
+
+                }
+
+                else {
+
+                    mensagem = "📚 Continue estudando! Você consegue!";
+
+                }
+
+
+                document.getElementById("resultado").innerHTML = `
+
+                    ${mensagem}
+
+                    <br><br>
+
+                    Você acertou 
+                    <strong>${pontos}</strong> de 
+                    <strong>${perguntas.length}</strong> perguntas!
+
+                    <br><br>
+
+                    <button onclick="reiniciar()">
+                        🔄 Jogar novamente
+                    </button>
+
+                `;
+
+            }
+
+        }
+
+
+        function reiniciar() {
+
+            perguntaAtual = 0;
+
+            pontos = 0;
+
+            document.getElementById("quizArea").style.display =
+                "block";
+
+            document.getElementById("resultado").innerHTML = "";
+
+            mostrarPergunta();
+
+        }
+
+
+        // Inicia o quiz
+        mostrarPergunta();
+
+    </script>
+
+</body>
+</html>
